@@ -1,13 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 import accountBalances from "../../assets/ddt/account_balances.json" with { type: "json" };
 import { TegbApi } from "../../src/api/tegb/tegb_api.ts";
 import { LoginPage } from "../../src/pages/tegb/login_page.ts";
 import { createUniqueUser } from "../../src/utils/test_data.ts";
 
-interface BalanceTestCase {
+type BalanceTestCase = {
   label: string;
   balance: number;
-}
+};
 
 test.describe("TEG#B Data-Driven Balance Tests", () => {
   for (const testCase of accountBalances as BalanceTestCase[]) {
@@ -31,14 +31,10 @@ test.describe("TEG#B Data-Driven Balance Tests", () => {
       );
 
       const loginPage = new LoginPage(page);
-      const dashboardPage = await loginPage
+      await loginPage
         .open()
-        .then((login) => login.loginSuccessfully(user.username, user.password));
-
-      await expect(dashboardPage.firstAccountRow).toBeVisible();
-      await expect(dashboardPage.accountBalanceCell).toHaveText(
-        `${testCase.balance.toFixed(2)} Kč`,
-      );
+        .then((login) => login.loginSuccessfully(user.username, user.password))
+        .then((dashboard) => dashboard.expectAccountDetails(testCase.balance));
     });
   }
 });

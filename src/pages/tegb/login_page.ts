@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { expect, Locator, Page, test } from "@playwright/test";
 import { TEGB_CONFIG } from "../../config/tegb_config.ts";
 import { DashboardPage } from "./dashboard_page.ts";
 import { RegisterPage } from "./register_page.ts";
@@ -24,7 +24,7 @@ export class LoginPage {
   /** Opens the TEG#B login page. */
   async open(): Promise<this> {
     await this.page.goto(TEGB_CONFIG.frontendUrl);
-    await this.loginPageContainer.waitFor({ state: "visible" });
+    await this.expectLoginPageVisible();
     return this;
   }
 
@@ -32,7 +32,10 @@ export class LoginPage {
   async goToRegister(): Promise<RegisterPage> {
     await this.registerButton.click();
     const registerPage = new RegisterPage(this.page);
-    await registerPage.registrationContainer.waitFor({ state: "visible" });
+    await expect(
+      registerPage.registrationContainer,
+      "Registration page should be visible after clicking Register",
+    ).toBeVisible();
     return registerPage;
   }
 
@@ -48,11 +51,14 @@ export class LoginPage {
     return this;
   }
 
-  /** Submits the login form and waits for the dashboard to load. */
+  /** Submits the login form and verifies the dashboard loads. */
   async clickLogin(): Promise<DashboardPage> {
     await this.submitButton.click();
     const dashboardPage = new DashboardPage(this.page);
-    await dashboardPage.dashboardLayout.waitFor({ state: "visible" });
+    await expect(
+      dashboardPage.dashboardLayout,
+      "Dashboard layout should be visible after login",
+    ).toBeVisible();
     return dashboardPage;
   }
 
@@ -61,8 +67,19 @@ export class LoginPage {
     username: string,
     password: string,
   ): Promise<DashboardPage> {
-    await this.fillUsername(username);
-    await this.fillPassword(password);
-    return this.clickLogin();
+    return test.step(`Log in as ${username}`, async () => {
+      await this.fillUsername(username);
+      await this.fillPassword(password);
+      return this.clickLogin();
+    });
+  }
+
+  /** Verifies that the login page is visible. */
+  async expectLoginPageVisible(): Promise<this> {
+    await expect(
+      this.loginPageContainer,
+      "Login page container should be visible",
+    ).toBeVisible();
+    return this;
   }
 }

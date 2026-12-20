@@ -31,13 +31,12 @@ test.describe("TEG#B Visual Tests", () => {
     const dashboardPage = await loginPage
       .open()
       .then((login) => login.loginSuccessfully(user.username, user.password))
-      .then((dashboard) => dashboard.updateProfile(VISUAL_PROFILE_DATA));
+      .then((dashboard) => dashboard.updateProfile(VISUAL_PROFILE_DATA))
+      .then((dashboard) => dashboard.expectProfileData(VISUAL_PROFILE_DATA));
 
-    await expect(dashboardPage.profileNameText).toContainText(
-      VISUAL_PROFILE_DATA.firstName,
-    );
-    await expect(dashboardPage.profileSection).toHaveScreenshot(
-      "filled-profile-section.png",
-    );
+    await expect(
+      dashboardPage.profileSection,
+      "Filled profile section should match visual baseline",
+    ).toHaveScreenshot("filled-profile-section.png");
   });
 });

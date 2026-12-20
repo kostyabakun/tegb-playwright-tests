@@ -1,11 +1,11 @@
 import { APIRequestContext, expect } from "@playwright/test";
 import { TEGB_CONFIG } from "../../config/tegb_config.ts";
 
-export interface LoginResponse {
+export type LoginResponse = {
   access_token: string;
-}
+};
 
-export interface CreateAccountResponse {
+export type CreateAccountResponse = {
   userId: number;
   accountNumber: string;
   accountType: string;
@@ -13,7 +13,7 @@ export interface CreateAccountResponse {
   status: string;
   accountId: number;
   createdDate: string;
-}
+};
 
 export class TegbApi {
   readonly request: APIRequestContext;
@@ -54,8 +54,11 @@ export class TegbApi {
     });
   }
 
-  /** Logs in a user, asserts 201 Created, and returns the access token. */
-  async getAccessToken(username: string, password: string): Promise<string> {
+  /** Logs in a user via /tegb/login, asserts 201 Created, and returns the access token. */
+  async loginAndGetAccessToken(
+    username: string,
+    password: string,
+  ): Promise<string> {
     const response = await this.loginUser(username, password);
     expect(response.status(), "Login API should return 201").toBe(201);
     const body = (await response.json()) as LoginResponse;
@@ -94,7 +97,7 @@ export class TegbApi {
       201,
     );
 
-    const accessToken = await this.getAccessToken(username, password);
+    const accessToken = await this.loginAndGetAccessToken(username, password);
 
     const accountResponse = await this.createAccount(
       accessToken,

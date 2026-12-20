@@ -1,10 +1,10 @@
 import { faker } from "@faker-js/faker";
 
-export interface TestUser {
+export type TestUser = {
   username: string;
   password: string;
   email: string;
-}
+};
 
 /** Generates unique user credentials compatible with TEG#B registration rules. */
 export function createUniqueUser(): TestUser {

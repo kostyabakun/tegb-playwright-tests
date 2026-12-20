@@ -33,50 +33,31 @@ test.describe("TEG#B E2E Tests", () => {
       );
 
     // 2. Create a bank account for the user via API
-    const accessToken = await tegbApi.getAccessToken(
-      user.username,
-      user.password,
-    );
-    const accountResponse = await tegbApi.createAccount(
-      accessToken,
-      deposit,
-      TEGB_CONFIG.defaultAccountType,
-    );
-    expect(accountResponse.status(), "Create account API should return 201").toBe(
-      201,
-    );
+    await test.step("Create bank account via API", async () => {
+      const accessToken = await tegbApi.loginAndGetAccessToken(
+        user.username,
+        user.password,
+      );
+      const accountResponse = await tegbApi.createAccount(
+        accessToken,
+        deposit,
+        TEGB_CONFIG.defaultAccountType,
+      );
+      expect(
+        accountResponse.status(),
+        "Create account API should return 201",
+      ).toBe(201);
+    });
 
-    // 3. Log in via frontend with the newly created user
-    const dashboardPage = await loginPage.loginSuccessfully(
-      user.username,
-      user.password,
-    );
-
-    // 4. Fill and save profile
-    await dashboardPage.updateProfile(profile);
-
-    // 5. Verify saved profile data
-    await expect(dashboardPage.profileNameText).toContainText(
-      profile.firstName,
-    );
-    await expect(dashboardPage.profileSurnameText).toContainText(
-      profile.lastName,
-    );
-    await expect(dashboardPage.profileEmailText).toContainText(profile.email);
-    await expect(dashboardPage.profilePhoneText).toContainText(profile.phone);
-    await expect(dashboardPage.profileAgeText).toContainText(profile.age);
-
-    // 6. Verify new bank account visibility and balance
-    await expect(dashboardPage.firstAccountRow).toBeVisible();
-    await expect(dashboardPage.accountBalanceCell).toHaveText(
-      `${deposit.toFixed(2)} Kč`,
-    );
-    await expect(dashboardPage.accountTypeCell).toHaveText(
-      TEGB_CONFIG.defaultAccountType,
-    );
-
-    // 7. Logout
-    const loggedOutPage = await dashboardPage.clickLogout();
-    await expect(loggedOutPage.loginPageContainer).toBeVisible();
+    // 3–7. Log in, update profile, verify profile & account, and log out
+    await loginPage
+      .loginSuccessfully(user.username, user.password)
+      .then((dashboard) => dashboard.updateProfile(profile))
+      .then((dashboard) => dashboard.expectProfileData(profile))
+      .then((dashboard) =>
+        dashboard.expectAccountDetails(deposit, TEGB_CONFIG.defaultAccountType),
+      )
+      .then((dashboard) => dashboard.clickLogout())
+      .then((login) => login.expectLoginPageVisible());
   });
 });

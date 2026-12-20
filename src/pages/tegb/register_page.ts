@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { Locator, Page, test } from "@playwright/test";
 import { LoginPage } from "./login_page.ts";
 
 /** Page Object for the TEG#B Registration page. */
@@ -43,11 +43,11 @@ export class RegisterPage {
     return this;
   }
 
-  /** Submits the registration form and waits for redirect back to the login page. */
+  /** Submits the registration form and verifies redirect back to the login page. */
   async clickRegister(): Promise<LoginPage> {
     await this.submitButton.click();
     const loginPage = new LoginPage(this.page);
-    await loginPage.loginPageContainer.waitFor({ state: "visible" });
+    await loginPage.expectLoginPageVisible();
     return loginPage;
   }
 
@@ -57,9 +57,11 @@ export class RegisterPage {
     password: string,
     email: string,
   ): Promise<LoginPage> {
-    await this.fillUsername(username);
-    await this.fillPassword(password);
-    await this.fillEmail(email);
-    return this.clickRegister();
+    return test.step(`Register user ${username} via frontend`, async () => {
+      await this.fillUsername(username);
+      await this.fillPassword(password);
+      await this.fillEmail(email);
+      return this.clickRegister();
+    });
   }
 }
